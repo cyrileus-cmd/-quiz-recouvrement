@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz – L'encaissement et le recouvrement en EPLE</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --card:#ffffff; --ink:#1f2a37; --muted:#5b6675;
+    --accent:#1d4e89; --accent-soft:#e3ecf7; --ok:#1e7a46; --ok-soft:#e2f3e8;
+    --ko:#b3261e; --ko-soft:#fbe4e2; --line:#d9d4c7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.5}
+  header{background:var(--accent);color:#fff;padding:28px 20px 22px}
+  header .wrap{max-width:820px;margin:0 auto}
+  header h1{margin:0 0 6px;font-size:1.6rem;letter-spacing:.2px}
+  header p{margin:0;opacity:.85;font-size:.95rem}
+  main{max-width:820px;margin:0 auto;padding:22px 16px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;
+    box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .btn{appearance:none;border:0;border-radius:10px;padding:12px 20px;font-size:1rem;font-weight:600;cursor:pointer;
+    background:var(--accent);color:#fff}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  label.opt-check{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.95rem}
+  .progress{height:8px;background:var(--accent-soft);border-radius:99px;overflow:hidden;margin:4px 0 14px}
+  .progress span{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+  .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem}
+  .theme{display:inline-block;background:var(--accent-soft);color:var(--accent);font-size:.78rem;font-weight:600;
+    padding:3px 10px;border-radius:99px;margin-bottom:10px}
+  h2.q{font-size:1.2rem;margin:0 0 16px}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:12px 14px;
+    font-size:1rem;cursor:pointer;color:var(--ink)}
+  .opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+  .opt:disabled{cursor:default}
+  .opt.good{border-color:var(--ok);background:var(--ok-soft)}
+  .opt.bad{border-color:var(--ko);background:var(--ko-soft)}
+  .feedback{margin-top:16px;padding:14px;border-radius:10px;display:none}
+  .feedback.ok{display:block;background:var(--ok-soft);border-left:5px solid var(--ok)}
+  .feedback.ko{display:block;background:var(--ko-soft);border-left:5px solid var(--ko)}
+  .feedback strong{display:block;margin-bottom:4px}
+  .nav{margin-top:18px;display:flex;justify-content:flex-end}
+  .score{font-size:3rem;font-weight:800;color:var(--accent);margin:6px 0}
+  .review-item{border-top:1px solid var(--line);padding:12px 0}
+  .review-item .ra{font-size:.92rem;color:var(--muted)}
+  .tag-ok{color:var(--ok);font-weight:700}.tag-ko{color:var(--ko);font-weight:700}
+  table.sum{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+  table.sum td{padding:6px 4px;border-bottom:1px solid var(--line)}
+  table.sum td:last-child{text-align:right;font-weight:600}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>L'encaissement et le recouvrement en EPLE</h1>
+  <p>Quiz d'auto-évaluation – Parcours prise de poste agent comptable et fondé de pouvoir</p>
+</div></header>
+
+<main>
+  <!-- Accueil -->
+  <section id="start" class="card">
+    <h2 style="margin-top:0">40 questions pour vérifier vos acquis</h2>
+    <p>Cadre juridique, contrôles à la prise en charge, écritures comptables, moyens d'encaissement, régies et mandats, recouvrement et traçabilité. Chaque réponse est suivie d'une explication.</p>
+    <div class="row" style="margin:14px 0 18px">
+      <label class="opt-check"><input type="checkbox" id="shuffle" checked> Mélanger l'ordre des questions</label>
+    </div>
+    <button class="btn" id="go">Commencer le quiz</button>
+  </section>
+
+  <!-- Question -->
+  <section id="quiz" class="card hidden">
+    <div class="meta"><span id="count"></span><span id="live"></span></div>
+    <div class="progress"><span id="bar"></span></div>
+    <span class="theme" id="theme"></span>
+    <h2 class="q" id="question"></h2>
+    <div class="opts" id="opts"></div>
+    <div class="feedback" id="fb"></div>
+    <div class="nav"><button class="btn" id="next" disabled>Question suivante</button></div>
+  </section>
+
+  <!-- Résultats -->
+  <section id="result" class="hidden">
+    <div class="card" style="text-align:center">
+      <div style="color:var(--muted)">Votre score</div>
+      <div class="score" id="score"></div>
+      <p id="verdict" style="margin:0 0 16px"></p>
+      <div class="row" style="justify-content:center">
+        <button class="btn" id="again">Recommencer</button>
+        <button class="btn ghost" id="retryWrong">Refaire mes erreurs</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Résultats par thème</h3>
+      <table class="sum" id="byTheme"></table>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Correction détaillée</h3>
+      <div id="review"></div>
+    </div>
+  </section>
+</main>
+<footer>Quiz réalisé d'après le support de formation « L'encaissement et le recouvrement en EPLE » – Novembre 2026</footer>
+
+<script>
+const QUESTIONS = [
+  // ---- Cadre juridique et rôles
+  {t:"Cadre juridique", q:"Qui décide de la recette, la liquide et émet le titre de recettes ?",
+   o:["L'agent comptable","L'ordonnateur","Le régisseur de recettes","Le secrétaire général seul, sans délégation"], a:1,
+   e:"C'est l'ordonnateur qui décide, liquide et émet le titre. Le comptable contrôle, prend en charge et recouvre : les deux fonctions ne sont jamais confondues."},
+  {t:"Cadre juridique", q:"Quel texte régit la gestion budgétaire et comptable publique (GBCP) ?",
+   o:["Le décret n° 2012-1246 du 7 novembre 2012","Le décret n° 2008-1246 du 7 novembre 2008","L'instruction M9.6 uniquement","L'arrêté du 25 juillet 2013"], a:0,
+   e:"Le décret GBCP est le décret n° 2012-1246 du 7 novembre 2012. L'instruction M9.6 organise sa mise en œuvre dans les EPLE."},
+  {t:"Cadre juridique", q:"Selon l'article 18 du décret GBCP, laquelle de ces tâches N'EST PAS confiée au seul comptable public ?",
+   o:["La tenue de la comptabilité générale","Le maniement des fonds et les mouvements de disponibilités","L'émission des titres de recettes","La conservation des pièces justificatives transmises par l'ordonnateur"], a:2,
+   e:"L'émission des titres relève de l'ordonnateur. Le comptable est seul chargé de la prise en charge des ordres de recouvrer, de leur recouvrement, de la comptabilité générale, du maniement des fonds et de la conservation des pièces."},
+  {t:"Cadre juridique", q:"Pourquoi sépare-t-on l'ordonnateur et le comptable ?",
+   o:["Pour réduire le nombre de signatures","Pour que celui qui décide de la recette ne soit pas celui qui manie les fonds et contrôle la régularité","Pour permettre au comptable de juger l'opportunité des recettes","Parce que l'ordonnateur n'a pas accès à Op@le"], a:1,
+   e:"La séparation protège l'établissement : décision d'un côté, maniement des fonds et contrôle de régularité de l'autre."},
+  {t:"Cadre juridique", q:"D'après l'article R421-67 du Code de l'éducation, les droits acquis au cours d'un exercice doivent faire l'objet d'un ordre de recettes…",
+   o:["…au titre de l'exercice suivant","…au titre de cet exercice","…au choix de l'ordonnateur","…au titre de l'exercice où le paiement est reçu"], a:1,
+   e:"Tous les droits acquis au cours d'un exercice doivent être titrés au titre de cet exercice : on ne peut pas émettre régulièrement en N-1 ou N+1."},
+  {t:"Cadre juridique", q:"Toujours selon l'article R421-67, qui notifie les ordres de recettes aux débiteurs ?",
+   o:["L'ordonnateur","L'agent comptable, après prise en charge","Le régisseur","La collectivité de rattachement"], a:1,
+   e:"Les ordres de recettes sont établis par l'ordonnateur et remis à l'agent comptable, qui les prend en charge et les notifie aux débiteurs."},
+
+  // ---- Seuil et recettes au comptant
+  {t:"Seuil et comptant", q:"En dessous de quel montant initial en principal l'ordonnateur peut-il ne pas émettre le titre de recettes ?",
+   o:["5 €","10 €","15 €","30 €"], a:2,
+   e:"Le seuil fixé par l'article D.1611-1 du CGCT, auquel renvoie l'article R421-67, est de 15 €."},
+  {t:"Seuil et comptant", q:"La faculté de ne pas émettre un titre sous le seuil s'applique-t-elle aux droits au comptant ?",
+   o:["Oui, toujours","Non, jamais","Seulement pour les espèces","Seulement si le conseil d'administration l'a voté"], a:1,
+   e:"Cette faculté ne s'applique pas aux droits au comptant."},
+  {t:"Seuil et comptant", q:"Pour une créance résultant d'un tarif unitaire, comment apprécie-t-on le seuil de 15 € ?",
+   o:["Sur le prix unitaire","Sur le montant total déterminé par la liquidation","Sur la moyenne mensuelle","Sur le montant restant dû après acomptes"], a:1,
+   e:"La limite s'applique au montant total déterminé par la liquidation, pas au tarif unitaire."},
+  {t:"Seuil et comptant", q:"Peut-on encaisser une recette avant l'émission du titre ?",
+   o:["Non, jamais","Oui, pour les recettes au comptant : le titre est émis après l'encaissement","Oui, mais seulement par virement","Uniquement avec l'accord du rectorat"], a:1,
+   e:"Pour les recettes encaissées au comptant, le versement spontané génère le droit : le titre est émis après l'encaissement."},
+
+  // ---- Contrôles
+  {t:"Contrôles", q:"Lors du contrôle du titre, l'agent comptable vérifie-t-il l'opportunité de la recette ?",
+   o:["Oui, c'est son rôle principal","Non : il contrôle la régularité, il ne se fait pas juge de la légalité ni de l'opportunité","Oui, si le montant dépasse 15 €","Seulement pour les subventions"], a:1,
+   e:"L'agent comptable contrôle la régularité. Il ne se fait pas juge de la légalité des actes fondant les créances, et encore moins de l'opportunité."},
+  {t:"Contrôles", q:"L'agent comptable peut refuser de prendre en charge un titre si l'ordonnateur n'est pas accrédité. Quels documents doit-il avoir reçus ?",
+   o:["Le budget primitif et le compte financier","Les actes de nomination et de cessation de fonctions, les délégations et un spécimen de signature","Une simple attestation sur l'honneur","Le procès-verbal du dernier conseil pédagogique"], a:1,
+   e:"Article 10 GBCP et arrêté du 25 juillet 2013 : actes de nomination et de cessation de fonctions, délégations de pouvoir et de signature, et spécimen de signature."},
+  {t:"Contrôles", q:"Existe-t-il une nomenclature des pièces justificatives en matière de recettes ?",
+   o:["Oui, identique à celle des dépenses","Non : le comptable peut donc exiger toutes les pièces nécessaires","Oui, fixée par le conseil d'administration","Non, et le comptable ne peut rien exiger"], a:1,
+   e:"Il n'existe pas de nomenclature des pièces justificatives en recettes. Le comptable peut exiger toutes les pièces nécessaires pour vérifier la liquidation."},
+  {t:"Contrôles", q:"Que fait l'agent comptable d'un titre irrégulier, incomplet ou incohérent ?",
+   o:["Il le corrige lui-même","Il le prend en charge et le régularise en fin d'exercice","Il le rejette avec une note explicative à l'ordonnateur","Il l'admet en non-valeur"], a:2,
+   e:"Les titres irréguliers, incomplets ou incohérents sont rejetés et font l'objet d'une note explicative à l'ordonnateur."},
+  {t:"Contrôles", q:"Une réduction ou une annulation de titre est régulière lorsqu'elle…",
+   o:["…résulte d'une erreur matérielle de liquidation au préjudice du débiteur","…permet d'accorder une remise gracieuse sans délibération","…remplace une admission en non-valeur","…est demandée oralement par la famille"], a:0,
+   e:"Elle doit résulter d'une erreur matérielle de liquidation au préjudice du débiteur. Elle ne doit jamais dissimuler une remise gracieuse ou une admission en non-valeur."},
+  {t:"Contrôles", q:"Pour le contrôle de l'exacte imputation, sur quels comptes doit porter un titre de recettes ?",
+   o:["Classe 6 ou classe 2","Classe 7, ou classe 1 pour les opérations en capital (OPC)","Classe 5 uniquement","Classe 3 ou classe 4"], a:1,
+   e:"Le compte doit être de classe 7, ou de classe 1 pour les OPC, cohérent avec la nature de la recette, avec un CGR correct."},
+
+  // ---- Comptabilité
+  {t:"Comptabilité", q:"Les comptes de classe 5 (banque, caisse) augmentent…",
+   o:["…au crédit","…au débit","…indifféremment","…uniquement en fin d'exercice"], a:1,
+   e:"La classe 5 est un compte d'actif (emplois) : elle augmente au débit et diminue au crédit."},
+  {t:"Comptabilité", q:"Les comptes de classe 7 (produits) augmentent…",
+   o:["…au crédit","…au débit","…au débit pour les subventions seulement","…ni au débit ni au crédit"], a:0,
+   e:"Les produits (enrichissement) augmentent au crédit."},
+  {t:"Comptabilité", q:"Les comptes de classe 2 (immobilisations) augmentent…",
+   o:["…au crédit","…au débit","…au crédit pour les dons","…uniquement par écriture manuelle"], a:1,
+   e:"Les immobilisations sont à l'actif : elles augmentent au débit."},
+  {t:"Comptabilité", q:"Prise en charge d'un titre de 100 € de frais de restauration : quelle est l'écriture ?",
+   o:["Débit 706210 / Crédit 411200","Débit 411200 / Crédit 706210","Débit 531000 / Crédit 706210","Débit 411200 / Crédit 531000"], a:1,
+   e:"La créance sur la famille (411200) est débitée et le produit de restauration (706210) crédité. L'encaissement soldera ensuite le 411200 (débit 5xxxxx / crédit 411200)."},
+  {t:"Comptabilité", q:"Une famille verse 60 € par carte sur le porte-monnaie électronique de cantine puis consomme 40 €. Quel solde reste au compte 419100 ?",
+   o:["0 €","20 € au crédit (avance restant due à la famille)","40 € au débit","60 € au crédit"], a:1,
+   e:"L'encaissement crédite 419100 de 60 €, la prise en charge du titre de consommation le débite de 40 € : il reste 20 € d'avance au crédit."},
+
+  // ---- Op@le / prise en charge
+  {t:"Prise en charge", q:"Comment appelle-t-on les factures adressées aux familles ?",
+   o:["Des bordereaux de mandat","Des avis de sommes à payer (ASAP)","Des ordres de reversement","Des quittances"], a:1,
+   e:"Les factures aux familles sont des avis de sommes à payer (ASAP)."},
+  {t:"Prise en charge", q:"Quand les ASAP sont-ils édités et envoyés aux familles ?",
+   o:["Avant la prise en charge par le comptable","Après la prise en charge du titre par le comptable","Uniquement en cas d'impayé","Au moment du vote du budget"], a:1,
+   e:"L'édition et l'envoi des ASAP par courriel font partie des opérations à effectuer après la prise en charge (RSHI/RSHR, VOYA)."},
+  {t:"Prise en charge", q:"Pour une recette au comptant (RACO) dans Op@le, que doit-on vérifier ?",
+   o:["Il faut faire un rapprochement manuel dans YGPIE1","Rien : le titre est rapproché automatiquement à l'encaissement, on vérifie seulement sur la fiche de tiers que le rapprochement a eu lieu","Il faut envoyer un ASAP à la famille","Il faut émettre une mise en demeure"], a:1,
+   e:"Le titre RACO est rapproché automatiquement à l'encaissement ; on vérifie seulement sur la fiche de tiers que le rapprochement s'est bien fait."},
+  {t:"Prise en charge", q:"Une subvention a fait l'objet d'une avance. À la prise en charge du titre, quelle écriture réduit l'avance ?",
+   o:["Débit 441xxx / Crédit 4419xx","Débit 4419xx / Crédit 441xxx","Débit 515100 / Crédit 741xxx","Aucune écriture n'est nécessaire"], a:1,
+   e:"On débite le 4419xx (avance reçue) et on crédite le 441xxx pour réduire l'avance de subvention."},
+
+  // ---- Encaissement
+  {t:"Encaissement", q:"Lequel de ces moyens N'EST PAS un moyen d'encaissement des recettes publiques prévu par l'arrêté du 24 décembre 2012 ?",
+   o:["Le prélèvement bancaire","Le chèque","Le transfert d'argent par Western Union","La carte bancaire à distance ou par TPE"], a:2,
+   e:"Les moyens prévus sont : prélèvement, virement, chèque, carte bancaire (à distance ou TPE) et espèces. Western Union n'en fait pas partie."},
+  {t:"Encaissement", q:"Quel compte enregistre un encaissement par chèque ?",
+   o:["511200","511500","515100","531000"], a:0,
+   e:"Chèque : 511200 ; carte bancaire : 511500 ; prélèvement : 511600 ; virement : 515100 ; espèces : 531000."},
+  {t:"Encaissement", q:"Qui peut encaisser des fonds publics dans un EPLE ?",
+   o:["Tout agent du service intendance, par habitude de service","L'agent comptable, un mandataire habilité ou un régisseur nommé","Le chef d'établissement dès qu'il le souhaite","Le professeur organisateur d'un voyage, sans formalité"], a:1,
+   e:"Encaisser, c'est manier des fonds publics : seuls l'agent comptable, un mandataire habilité ou un régisseur nommé le peuvent, jamais par simple habitude de service."},
+  {t:"Encaissement", q:"Le mandataire de l'agent comptable…",
+   o:["…rend compte au régisseur","…intervient au nom du comptable, avec une convention de mandat, et rend compte directement au comptable","…est nommé par le conseil d'administration","…n'a besoin d'aucune habilitation écrite"], a:1,
+   e:"Le mandataire intervient au nom du comptable, pour un usage ciblé et formalisé par une convention de mandat, et rend compte directement au comptable. C'est le régisseur secondaire qui rend compte au régisseur."},
+  {t:"Encaissement", q:"Quel est l'ordre de la « boucle de sécurité » d'une régie ?",
+   o:["Nommer → Créer → Encaisser → Reverser → Contrôler","Créer → Nommer → Encaisser → Contrôler → Reverser","Encaisser → Créer → Nommer → Contrôler → Reverser","Créer → Encaisser → Nommer → Reverser → Contrôler"], a:1,
+   e:"1. Créer (acte constitutif) ; 2. Nommer (régisseur) ; 3. Encaisser (quittance et suivi) ; 4. Contrôler (caisse et pièces) ; 5. Reverser (fonds et justificatifs)."},
+
+  // ---- Recouvrement et traçabilité
+  {t:"Recouvrement", q:"Dans la chaîne du recouvrement, quelle étape suit la relance amiable ?",
+   o:["La transmission du dossier à l'huissier","La mise en demeure (avis avant poursuite)","L'admission en non-valeur","L'annulation du titre"], a:1,
+   e:"Titre émis → prise en charge → relance amiable → mise en demeure (avis avant poursuite) → demande de poursuite à l'ordonnateur → poursuites (huissier) → apurement."},
+  {t:"Recouvrement", q:"À qui l'agent comptable adresse-t-il la demande de poursuite ?",
+   o:["Au débiteur","À l'ordonnateur","Au rectorat","Directement au juge"], a:1,
+   e:"La demande de poursuite est adressée à l'ordonnateur, avant transmission du dossier à l'huissier."},
+  {t:"Traçabilité", q:"Comment l'agent comptable doit-il matérialiser la traçabilité de ses contrôles ?",
+   o:["Par un courriel informel","Par une fiche de contrôle","Par une mention au budget","Il n'a pas à les tracer en recettes"], a:1,
+   e:"Les contrôles, en dépenses comme en recettes, doivent être matérialisés par une fiche de contrôle, qui sert aussi de mémoire pour les opérations suivantes."},
+  {t:"Traçabilité", q:"Le « dialogue de gestion » est un compte rendu…",
+   o:["…annuel, établi par l'ordonnateur","…mensuel, construit par l'agent comptable pour l'ordonnateur","…trimestriel, établi par le rectorat","…ponctuel, uniquement en cas de contentieux"], a:1,
+   e:"C'est un compte rendu mensuel à l'ordonnateur sur la situation comptable et les opérations en cours ou en attente. L'agent comptable le construit ; il sert d'outil de conseil et d'aide à la décision."},
+
+  // ---- Questions complémentaires
+  {t:"Seuil et comptant", q:"Pour le reversement de sommes perçues à tort, comment apprécie-t-on le seuil de 15 € ?",
+   o:["Compte par compte d'imputation","Sur la somme totale due par le débiteur, même si le trop-perçu provient de plusieurs services ou comptes","Uniquement sur le service le plus important","Le seuil ne s'applique jamais aux reversements"], a:1,
+   e:"La limite s'applique à la somme totale due par le débiteur, même si le trop-perçu provient de dépenses imputées sur plusieurs services ou comptes."},
+  {t:"Encaissement", q:"À qui le régisseur secondaire rend-il compte ?",
+   o:["Directement à l'agent comptable","Au régisseur, au nom duquel il intervient","Au chef d'établissement","Au conseil d'administration"], a:1,
+   e:"Le régisseur secondaire intervient au nom du régisseur, sur habilitation écrite, et lui rend compte. C'est le mandataire qui rend compte directement au comptable."},
+  {t:"Prise en charge", q:"Comment le secrétaire général génère-t-il les titres de recettes d'un voyage dans Op@le ?",
+   o:["Un titre global unique pour toutes les familles","Par duplication du premier titre de recettes","Par import depuis le logiciel de restauration","L'agent comptable les saisit lui-même"], a:1,
+   e:"Les titres de recettes de voyage sont générés par duplication du premier titre (TR)."},
+  {t:"Comptabilité", q:"Une carte de self de 5 € est vendue au comptant et payée en espèces. Quelle écriture enregistre l'encaissement ?",
+   o:["Débit 412800 / Crédit 531000","Débit 531000 / Crédit 412800","Débit 708800 / Crédit 531000","Débit 511200 / Crédit 708800"], a:1,
+   e:"L'encaissement débite la caisse (531000) et crédite le 412800. La prise en charge du titre (débit 412800 / crédit 708800) solde ensuite ce compte à 0."},
+  {t:"Comptabilité", q:"Un titre de restauration de 100 € est pris en charge, puis une réduction de recette (RSHR) de 20 € est prise en charge. Quel est le solde du compte 411200 ?",
+   o:["120 € au débit","80 € au débit","20 € au crédit","100 € au débit"], a:1,
+   e:"Le titre débite 411200 de 100 € ; la réduction le crédite de 20 € (débit 706210). Il reste 80 € dus par la famille."},
+  {t:"Recouvrement", q:"Quelle est l'issue finale (apurement) d'une créance poursuivie ?",
+   o:["Un recouvrement par l'huissier ou une admission en non-valeur (ANV)","Une réduction de recette pour erreur matérielle","Le report automatique sur l'exercice suivant","Une annulation décidée seule par l'agent comptable"], a:0,
+   e:"La chaîne se termine par l'apurement : recouvrement par l'huissier ou admission en non-valeur. Une réduction ou annulation ne doit jamais masquer une ANV."}
+];
+
+const $ = id => document.getElementById(id);
+let order = [], idx = 0, answers = [];
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function start(list){
+  order = list || QUESTIONS.map((_,i)=>i);
+  if(!list && $('shuffle').checked) shuffle(order);
+  idx = 0; answers = [];
+  $('start').classList.add('hidden'); $('result').classList.add('hidden'); $('quiz').classList.remove('hidden');
+  show();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function show(){
+  const q = QUESTIONS[order[idx]];
+  $('count').textContent = `Question ${idx+1} / ${order.length}`;
+  const good = answers.filter(x=>x.ok).length;
+  $('live').textContent = idx ? `${good} bonne${good>1?'s':''} réponse${good>1?'s':''}` : '';
+  $('bar').style.width = (idx/order.length*100)+'%';
+  $('theme').textContent = q.t;
+  $('question').textContent = q.q;
+  const box = $('opts'); box.innerHTML = '';
+  q.o.forEach((txt,i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = String.fromCharCode(65+i)+'. '+txt;
+    b.onclick = ()=>pick(i);
+    box.appendChild(b);
+  });
+  $('fb').className = 'feedback'; $('fb').innerHTML = '';
+  $('next').disabled = true;
+  $('next').textContent = idx === order.length-1 ? 'Voir mes résultats' : 'Question suivante';
+}
+
+function pick(i){
+  const qi = order[idx], q = QUESTIONS[qi], ok = i === q.a;
+  answers.push({qi, pick:i, ok});
+  [...$('opts').children].forEach((b,k)=>{
+    b.disabled = true;
+    if(k===q.a) b.classList.add('good');
+    else if(k===i) b.classList.add('bad');
+  });
+  const fb = $('fb');
+  fb.className = 'feedback ' + (ok?'ok':'ko');
+  fb.innerHTML = `<strong>${ok?'Bonne réponse !':'Pas tout à fait.'}</strong>${q.e}`;
+  $('next').disabled = false;
+  $('next').focus();
+}
+
+function next(){
+  idx++;
+  if(idx < order.length) show(); else results();
+}
+
+function results(){
+  $('quiz').classList.add('hidden'); $('result').classList.remove('hidden');
+  const n = answers.length, good = answers.filter(a=>a.ok).length, pct = Math.round(good/n*100);
+  $('score').textContent = `${good} / ${n}`;
+  $('verdict').textContent = pct>=90 ? 'Excellent : les fondamentaux sont maîtrisés.'
+    : pct>=70 ? 'Bon niveau : quelques points à consolider.'
+    : pct>=50 ? 'Des bases solides, mais plusieurs notions sont à revoir.'
+    : 'Reprenez le support de formation puis retentez le quiz.';
+  const themes = {};
+  answers.forEach(a=>{const t=QUESTIONS[a.qi].t; themes[t]=themes[t]||[0,0]; themes[t][1]++; if(a.ok) themes[t][0]++;});
+  $('byTheme').innerHTML = Object.entries(themes).map(([t,[g,tot]])=>`<tr><td>${t}</td><td>${g} / ${tot}</td></tr>`).join('');
+  $('review').innerHTML = answers.map((a,k)=>{
+    const q = QUESTIONS[a.qi];
+    return `<div class="review-item"><div><span class="${a.ok?'tag-ok':'tag-ko'}">${a.ok?'✔':'✘'}</span> <strong>${k+1}. ${q.q}</strong></div>
+      <div class="ra">${a.ok?'':'Votre réponse : '+q.o[a.pick]+'<br>'}Bonne réponse : <strong>${q.o[q.a]}</strong><br>${q.e}</div></div>`;
+  }).join('');
+  $('retryWrong').disabled = good === n;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+$('go').onclick = ()=>start();
+$('next').onclick = next;
+$('again').onclick = ()=>{ $('result').classList.add('hidden'); $('start').classList.remove('hidden'); };
+$('retryWrong').onclick = ()=>start(shuffle(answers.filter(a=>!a.ok).map(a=>a.qi)));
+</script>
+</body>
+</html>
